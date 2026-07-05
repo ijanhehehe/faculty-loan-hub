@@ -11,7 +11,9 @@ import {
   PackageOpen,
   PackageCheck,
   AlertTriangle,
+  IdCard,
 } from "lucide-react";
+
 
 export function AdminRequests() {
   const { bookings, items, setBookingStatus } = useApp();
@@ -19,6 +21,9 @@ export function AdminRequests() {
   const [confirmApprove, setConfirmApprove] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [checkoutId, setCheckoutId] = useState<string | null>(null);
+  const [checkinId, setCheckinId] = useState<string | null>(null);
+
 
   const selected = bookings.find((b) => b.id === selectedId);
   const selectedItem = selected ? items.find((i) => i.id === selected.itemId) : null;
@@ -74,10 +79,10 @@ export function AdminRequests() {
           onOpen={setSelectedId}
           actionCol={(b) => (
             <button
-              onClick={() => setBookingStatus(b.id, "active")}
+              onClick={() => setCheckoutId(b.id)}
               className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 inline-flex items-center gap-1"
             >
-              <PackageOpen className="h-3.5 w-3.5" /> Check-out
+              <PackageOpen className="h-3.5 w-3.5" /> Serahkan Barang
             </button>
           )}
         />
@@ -90,14 +95,15 @@ export function AdminRequests() {
           onOpen={setSelectedId}
           actionCol={(b) => (
             <button
-              onClick={() => setBookingStatus(b.id, "returned")}
+              onClick={() => setCheckinId(b.id)}
               className="px-3 py-1.5 rounded-md bg-foreground text-background text-xs font-semibold hover:bg-foreground/90 inline-flex items-center gap-1"
             >
-              <PackageCheck className="h-3.5 w-3.5" /> Check-in
+              <PackageCheck className="h-3.5 w-3.5" /> Terima Kembali
             </button>
           )}
         />
       </Section>
+
 
       <Section title="Riwayat Lainnya">
         <BookingTable
@@ -127,6 +133,8 @@ export function AdminRequests() {
                 <Info label="Jurusan" value={selected.major} />
                 <Info label="Tujuan" value={selected.purpose} />
                 <Info label="Periode" value={`${selected.startDate} → ${selected.endDate}`} />
+                <Info label="Jaminan Fisik" value={selected.guarantee} />
+
                 <div>
                   <div className="text-[11px] text-muted-foreground mb-1">Status</div>
                   <StatusBadge status={selected.status} />
@@ -202,9 +210,139 @@ export function AdminRequests() {
           </div>
         </div>
       )}
+
+      {checkoutId && (() => {
+        const b = bookings.find((x) => x.id === checkoutId);
+        const it = b ? items.find((i) => i.id === b.itemId) : null;
+        if (!b || !it) return null;
+        return (
+          <HandoverModal
+            title="Serahkan Barang ke Mahasiswa"
+            intent="checkout"
+            booking={b}
+            item={it}
+            onCancel={() => setCheckoutId(null)}
+            onConfirm={() => {
+              setBookingStatus(b.id, "active");
+              setCheckoutId(null);
+            }}
+          />
+        );
+      })()}
+
+      {checkinId && (() => {
+        const b = bookings.find((x) => x.id === checkinId);
+        const it = b ? items.find((i) => i.id === b.itemId) : null;
+        if (!b || !it) return null;
+        return (
+          <HandoverModal
+            title="Terima Kembali Barang"
+            intent="checkin"
+            booking={b}
+            item={it}
+            onCancel={() => setCheckinId(null)}
+            onConfirm={() => {
+              setBookingStatus(b.id, "returned");
+              setCheckinId(null);
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }
+
+function HandoverModal({
+  title,
+  intent,
+  booking,
+  item,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  intent: "checkout" | "checkin";
+  booking: Booking;
+  item: Item;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const [checked, setChecked] = useState(false);
+  const checkboxLabel =
+    intent === "checkout"
+      ? `Jaminan fisik ${booking.guarantee} telah diterima dan disimpan oleh Sarpras`
+      : `Kembalikan Jaminan Fisik (${booking.guarantee}) ke Mahasiswa`;
+  const confirmLabel = intent === "checkout" ? "Serahkan Barang" : "Selesaikan Pengembalian";
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div className="bg-card rounded-xl w-full max-w-md border border-foreground/15">
+        <div className="flex items-center justify-between p-5 border-b border-foreground/10">
+          <div className="flex items-center gap-2">
+            {intent === "checkout" ? (
+              <PackageOpen className="h-5 w-5 text-primary" />
+            ) : (
+              <PackageCheck className="h-5 w-5 text-primary" />
+            )}
+            <h3 className="font-bold">{title}</h3>
+          </div>
+          <button onClick={onCancel} className="p-1 rounded hover:bg-secondary">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="rounded-lg border border-foreground/15 bg-secondary/50 p-3 text-sm">
+            <div className="flex items-center gap-2 font-semibold">
+              <span className="text-lg">{item.emoji}</span>
+              {item.name}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {booking.fullName} · {booking.nim}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              Periode: {booking.startDate} → {booking.endDate}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <div className="flex items-center gap-2 text-primary">
+              <IdCard className="h-4 w-4" />
+              <div className="text-xs font-bold uppercase tracking-wider">
+                Jaminan: {booking.guarantee}
+              </div>
+            </div>
+            <label className="mt-3 flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => setChecked(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[color:var(--primary)]"
+              />
+              <span className="text-sm">{checkboxLabel}</span>
+            </label>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <button
+              onClick={onCancel}
+              className="flex-1 py-2 rounded-md border border-foreground/20 text-sm font-medium hover:bg-secondary"
+            >
+              Batal
+            </button>
+            <button
+              onClick={onConfirm}
+              disabled={!checked}
+              className="flex-1 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 function StatCard({
   label,
@@ -259,14 +397,16 @@ function BookingTable({
             <th className="px-4 py-3">Mahasiswa</th>
             <th className="px-4 py-3">Barang</th>
             <th className="px-4 py-3">Periode</th>
+            <th className="px-4 py-3">Jaminan</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3 text-right">Aksi</th>
           </tr>
         </thead>
+
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-xs">
+              <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground text-xs">
                 Tidak ada data.
               </td>
             </tr>
@@ -288,7 +428,13 @@ function BookingTable({
                 <td className="px-4 py-3 text-muted-foreground text-xs">
                   {b.startDate} → {b.endDate}
                 </td>
+                <td className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary border border-foreground/15">
+                    <IdCard className="h-3 w-3" /> {b.guarantee}
+                  </span>
+                </td>
                 <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
+
                 <td className="px-4 py-3">
                   <div className="flex gap-2 justify-end items-center">
                     <button
