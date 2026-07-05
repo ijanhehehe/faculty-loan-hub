@@ -133,6 +133,8 @@ export function AdminRequests() {
                 <Info label="Jurusan" value={selected.major} />
                 <Info label="Tujuan" value={selected.purpose} />
                 <Info label="Periode" value={`${selected.startDate} → ${selected.endDate}`} />
+                <Info label="Jaminan Fisik" value={selected.guarantee} />
+
                 <div>
                   <div className="text-[11px] text-muted-foreground mb-1">Status</div>
                   <StatusBadge status={selected.status} />
