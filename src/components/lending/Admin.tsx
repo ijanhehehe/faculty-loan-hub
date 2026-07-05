@@ -397,10 +397,12 @@ function BookingTable({
             <th className="px-4 py-3">Mahasiswa</th>
             <th className="px-4 py-3">Barang</th>
             <th className="px-4 py-3">Periode</th>
+            <th className="px-4 py-3">Jaminan</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3 text-right">Aksi</th>
           </tr>
         </thead>
+
         <tbody>
           {rows.length === 0 && (
             <tr>
