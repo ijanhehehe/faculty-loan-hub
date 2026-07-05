@@ -79,10 +79,10 @@ export function AdminRequests() {
           onOpen={setSelectedId}
           actionCol={(b) => (
             <button
-              onClick={() => setBookingStatus(b.id, "active")}
+              onClick={() => setCheckoutId(b.id)}
               className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 inline-flex items-center gap-1"
             >
-              <PackageOpen className="h-3.5 w-3.5" /> Check-out
+              <PackageOpen className="h-3.5 w-3.5" /> Serahkan Barang
             </button>
           )}
         />
@@ -95,14 +95,15 @@ export function AdminRequests() {
           onOpen={setSelectedId}
           actionCol={(b) => (
             <button
-              onClick={() => setBookingStatus(b.id, "returned")}
+              onClick={() => setCheckinId(b.id)}
               className="px-3 py-1.5 rounded-md bg-foreground text-background text-xs font-semibold hover:bg-foreground/90 inline-flex items-center gap-1"
             >
-              <PackageCheck className="h-3.5 w-3.5" /> Check-in
+              <PackageCheck className="h-3.5 w-3.5" /> Terima Kembali
             </button>
           )}
         />
       </Section>
+
 
       <Section title="Riwayat Lainnya">
         <BookingTable
