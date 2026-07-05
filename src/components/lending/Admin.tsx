@@ -21,6 +21,9 @@ export function AdminRequests() {
   const [confirmApprove, setConfirmApprove] = useState<string | null>(null);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
+  const [checkoutId, setCheckoutId] = useState<string | null>(null);
+  const [checkinId, setCheckinId] = useState<string | null>(null);
+
 
   const selected = bookings.find((b) => b.id === selectedId);
   const selectedItem = selected ? items.find((i) => i.id === selected.itemId) : null;
