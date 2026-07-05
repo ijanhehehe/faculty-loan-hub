@@ -406,7 +406,7 @@ function BookingTable({
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-xs">
+              <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground text-xs">
                 Tidak ada data.
               </td>
             </tr>
@@ -428,7 +428,13 @@ function BookingTable({
                 <td className="px-4 py-3 text-muted-foreground text-xs">
                   {b.startDate} → {b.endDate}
                 </td>
+                <td className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary border border-foreground/15">
+                    <IdCard className="h-3 w-3" /> {b.guarantee}
+                  </span>
+                </td>
                 <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
+
                 <td className="px-4 py-3">
                   <div className="flex gap-2 justify-end items-center">
                     <button
