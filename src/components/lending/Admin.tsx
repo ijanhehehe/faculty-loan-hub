@@ -210,9 +210,139 @@ export function AdminRequests() {
           </div>
         </div>
       )}
+
+      {checkoutId && (() => {
+        const b = bookings.find((x) => x.id === checkoutId);
+        const it = b ? items.find((i) => i.id === b.itemId) : null;
+        if (!b || !it) return null;
+        return (
+          <HandoverModal
+            title="Serahkan Barang ke Mahasiswa"
+            intent="checkout"
+            booking={b}
+            item={it}
+            onCancel={() => setCheckoutId(null)}
+            onConfirm={() => {
+              setBookingStatus(b.id, "active");
+              setCheckoutId(null);
+            }}
+          />
+        );
+      })()}
+
+      {checkinId && (() => {
+        const b = bookings.find((x) => x.id === checkinId);
+        const it = b ? items.find((i) => i.id === b.itemId) : null;
+        if (!b || !it) return null;
+        return (
+          <HandoverModal
+            title="Terima Kembali Barang"
+            intent="checkin"
+            booking={b}
+            item={it}
+            onCancel={() => setCheckinId(null)}
+            onConfirm={() => {
+              setBookingStatus(b.id, "returned");
+              setCheckinId(null);
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }
+
+function HandoverModal({
+  title,
+  intent,
+  booking,
+  item,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  intent: "checkout" | "checkin";
+  booking: Booking;
+  item: Item;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const [checked, setChecked] = useState(false);
+  const checkboxLabel =
+    intent === "checkout"
+      ? `Jaminan fisik ${booking.guarantee} telah diterima dan disimpan oleh Sarpras`
+      : `Kembalikan Jaminan Fisik (${booking.guarantee}) ke Mahasiswa`;
+  const confirmLabel = intent === "checkout" ? "Serahkan Barang" : "Selesaikan Pengembalian";
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div className="bg-card rounded-xl w-full max-w-md border border-foreground/15">
+        <div className="flex items-center justify-between p-5 border-b border-foreground/10">
+          <div className="flex items-center gap-2">
+            {intent === "checkout" ? (
+              <PackageOpen className="h-5 w-5 text-primary" />
+            ) : (
+              <PackageCheck className="h-5 w-5 text-primary" />
+            )}
+            <h3 className="font-bold">{title}</h3>
+          </div>
+          <button onClick={onCancel} className="p-1 rounded hover:bg-secondary">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="rounded-lg border border-foreground/15 bg-secondary/50 p-3 text-sm">
+            <div className="flex items-center gap-2 font-semibold">
+              <span className="text-lg">{item.emoji}</span>
+              {item.name}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {booking.fullName} · {booking.nim}
+            </div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              Periode: {booking.startDate} → {booking.endDate}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-3">
+            <div className="flex items-center gap-2 text-primary">
+              <IdCard className="h-4 w-4" />
+              <div className="text-xs font-bold uppercase tracking-wider">
+                Jaminan: {booking.guarantee}
+              </div>
+            </div>
+            <label className="mt-3 flex items-start gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => setChecked(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[color:var(--primary)]"
+              />
+              <span className="text-sm">{checkboxLabel}</span>
+            </label>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <button
+              onClick={onCancel}
+              className="flex-1 py-2 rounded-md border border-foreground/20 text-sm font-medium hover:bg-secondary"
+            >
+              Batal
+            </button>
+            <button
+              onClick={onConfirm}
+              disabled={!checked}
+              className="flex-1 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground"
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 function StatCard({
   label,
