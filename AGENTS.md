@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+The lending audit ledger is a browser-side SHA-256 hash chain persisted with the app data; route all booking lifecycle changes through the lending store so views and proofs remain synchronized.

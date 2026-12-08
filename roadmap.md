@@ -1,0 +1,3 @@
+- [ ] Implement a SHA-256 booking ledger and browser persistence.
+- [ ] Add public/student/admin ledger access, transaction receipts, and admin integrity controls.
+- [ ] Verify the booking flow, preview diagnostics, and required package update.
